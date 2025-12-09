@@ -8,10 +8,12 @@ const Login: React.FC = () => {
   const navigate = useNavigate();
 
   // Redirect if already logged in
+  /*
   useEffect(() => {
     const existingId = localStorage.getItem("userId");
     if (existingId) navigate(`/account/${existingId}`);
   }, [navigate]);
+  */
 
   const handleLogin = async (e: React.FormEvent) => {
     e.preventDefault();

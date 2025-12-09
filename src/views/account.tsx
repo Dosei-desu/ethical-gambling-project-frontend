@@ -1,10 +1,12 @@
 import { useEffect, useState } from "react";
 import { useParams, useNavigate } from "react-router-dom";
 import { type User, getUserById } from "../api/user";
+import { type Wallet, getWalletByUserId } from "../api/wallet";
 
 const Account: React.FC = () => {
   const { id } = useParams();
   const [user, setUser] = useState<User | null>(null);
+  const [wallet, setWallet] = useState<Wallet | null>(null);
   const [loading, setLoading] = useState(true);
   const navigate = useNavigate();
 
@@ -19,8 +21,19 @@ const Account: React.FC = () => {
         setLoading(false);
       }
     };
+    const loadWallet = async () => {
+      try {
+        const data = await getWalletByUserId(id);
+        setWallet(data);
+      } catch (err) {
+        console.error("Error loading wallet:", err);
+      } finally {
+        setLoading(false);
+      }
+    }
 
     loadUser();
+    loadWallet();
   }, [id]);
 
   const handleLogout = () => {
@@ -37,6 +50,7 @@ const Account: React.FC = () => {
       <p><strong>ID:</strong> {user.id}</p>
       <p><strong>Username:</strong> {user.username}</p>
       <p><strong>Role:</strong> {user.role}</p>
+      <p><strong>Balance:</strong> {wallet?.balance}</p>
 
       <div style={{ marginTop: 20 }}><button 
           onClick={handleLogout} 
@@ -50,6 +64,13 @@ const Account: React.FC = () => {
           style={{ width: "60%", marginTop: "20px" }}
         >
           Home
+        </button>
+
+        <button 
+          onClick={() => navigate("/rocket") } 
+          style={{ width: "60%", marginTop: "20px" }}
+        >
+          Rocket Game
         </button>
         
       </div>
