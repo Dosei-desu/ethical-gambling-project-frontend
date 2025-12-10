@@ -6,8 +6,13 @@ import MeasuringLine from "./measuringline";
 
 //https://p5js.org/reference/
 
-const sketch = (p: p5) => {
-  
+export default function sketch(
+  p: p5, 
+  getBalance: () => number, 
+  deposit: (amount: number) => Promise<void>, 
+  withdrawal: (amount: number) => Promise<void>
+) {
+
   //globals
   let seed: any;
   let outcome: number;
@@ -19,17 +24,20 @@ const sketch = (p: p5) => {
   let timeRequired: number;
   let startFlag: boolean;
   let gameOverFlag: boolean;
-
-  let num: number;
-  let input: string;
+  
+  let input: number;
   let bet: number;
+  let num: number;
   let betMultiplier: number;
   let myMultiplier: number;
   let winnings: number;
   let cashOutFlag: boolean;
+  let calledApi: boolean;
+  let betAllowed: boolean;
 
 
-  p.setup = () => {
+  p.setup = async () => {
+    //sketch size and framerate
     p.createCanvas(800, 800);
     p.frameRate(60);
 
@@ -53,7 +61,9 @@ const sketch = (p: p5) => {
     gameOverFlag = false;
     startFlag = false;
     cashOutFlag = false;
-    input = "";
+    calledApi = false;
+    betAllowed = true;
+    input = 0;
     bet = 0;
     winnings = 0;
     myMultiplier = 0;
@@ -73,15 +83,16 @@ const sketch = (p: p5) => {
         p.fill(125);
         p.noStroke();
         p.textSize(30);
-        p.text("Click to cash out!", p.width/2, p.height-50);
+        p.text("Click to cash out!", p.width/2, p.height/2);
       } else if (!gameOverFlag){
         p.fill(0,125,0);
         p.noStroke();
         p.textSize(30);
-        p.text("Locked in at: "+myMultiplier+"x", p.width/2, p.height-50);
+        p.text("Locked in at: "+myMultiplier+"x", p.width/2, p.height/2);
       }
 
       measuringLine.show();
+
       measuringLine.update(speed, outcome, () => {
         gameOverFlag = true;
         let count = measuringLine.y - p.height;
@@ -101,22 +112,29 @@ const sketch = (p: p5) => {
     //centeringGuide();
   };
 
-
   function startScreen() {
     p.noStroke();
-    p.fill(155);
+    p.fill(200);
     p.rect(p.width/2, p.height/2, p.width, p.height);
     
     p.fill(0);
     p.textSize(40);
     p.strokeWeight(2);
-    p.text("Enter your bet:", p.width/2, p.height/2-100);
-    p.textSize(30);
-    p.text(input, p.width/2, p.height/2-60);
+    p.text("Your balance: "+getBalance().toFixed(2), p.width/2, p.height/2-200);
+    p.text("Choose your bet", p.width/2, p.height/2-75);
+    p.text(bet, p.width/2, p.height/2);
+    
+    betButton("1", p.width/2-140, p.height/2+75);
+    betButton("5", p.width/2-70, p.height/2+75);
+    betButton("10", p.width/2, p.height/2+75);
+    betButton("25", p.width/2+70, p.height/2+75);
+    betButton("50", p.width/2+140, p.height/2+75);
 
     //changes the fill colour of the button based on the startButtonHover function
-    if(startButtonHover()){
+    if(startButtonHover() && betAllowed){
       p.fill(0,0,255);
+    } else if (!betAllowed) {
+      p.fill(255,0,0);
     } else {
       p.fill(0,100,255);
     }
@@ -128,6 +146,12 @@ const sketch = (p: p5) => {
     p.textSize(25);
     p.text("Start", p.width/2, p.height-90)
 
+    if(!betAllowed){
+      p.noStroke();
+      p.fill(255, 0, 0);
+      p.text("Bet risk exceeds total balance!", p.width/2, p.height-150)
+    }
+
     //in case the outcome becomes 1, it is forcefully reset, since that would end the game immediately,
     //which doesn't feel fun
     if(outcome == 1){
@@ -135,53 +159,119 @@ const sketch = (p: p5) => {
       reset();
     }
   };
+  
+  function betButton(text: string, x: number, y: number){
+    if(
+      p.mouseX < x+25 && p.mouseX > x-25 &&
+      p.mouseY < y+25 && p.mouseY > y-25
+    ){
+      p.fill(0,100,0);
+      input = parseInt(text);
+      console.log("Touching bet: "+input)
+    } else {
+      p.fill(0,155,0);
+    }
+    p.stroke(0);
+    p.rect(x, y-10, 50);
+
+    p.textSize(25);
+    p.noStroke();
+    p.fill(0);
+    p.text(text, x, y);
+  };
 
   p.mouseClicked = () => {
-    if(!startFlag && startButtonHover()){    
-      if(input != ""){
-        bet = parseInt(input);
-      }
-      console.log("Bet: "+bet);
-      input = "";
-
+    if(!startFlag && startButtonHover() && betAllowed){      
       startFlag = true;
+    } else if (!startFlag){
+
+      if(getBalance() < input * 10) {
+        betAllowed = false;
+        bet = input;
+        console.log("Bet of : "+input+" exceeds the potential risk, which could lead to going negative on balance!");
+      } else {
+        betAllowed = true;
+        bet = input;
+        console.log("Bet: "+bet);
+      }
+
     } else if (startFlag && !gameOverFlag && !cashOutFlag) {
       cashOut();
-    } else if (gameOverFlag){
-      delay(1500, () => {
-        reset();
-      })
     }
   };
 
-  function gameEnd() {
+  async function gameEnd() {
+
     p.stroke(0);
     p.strokeWeight(2);
+
     if(cashOutFlag){
       p.fill(0,155,0);
       p.square(p.width/2, p.height/2, 200);
       p.fill(255);
       p.text(myMultiplier+"x", p.width/2, p.height/2-30);
       p.text("You won:", p.width/2, p.height/2);
-      p.text(winnings+"!", p.width/2, p.height/2+30);
+      p.text(winnings.toFixed(2)+"!", p.width/2, p.height/2+30);
+
+      if (calledApi) {
+        return;
+      }
+      calledApi = true;
+
+      //If no bet is picked, it is defaulted to 0, but since the reset is governed normally
+      //by the getBalance dependency in rocketgame.tsx, it isn't updated and doesn't reset
+      //because a deposit/withdrawal of 0 doesnt make any change to the number.      
+      //As such, I am handling that scenario by manually resetting the sketch variables for that scenario.
+      if(bet != 0){
+        await delay(1500, async () => {
+          deposit(parseFloat(winnings.toFixed(2)));
+        });
+      } else {
+        delay(1500, async () => {
+          reset();
+        })
+      }
+
     } else {
+      let loss = (bet * betMultiplier).toFixed(2);
+
       p.fill(155,0,0);
       p.square(p.width/2, p.height/2,200);
       p.fill(255);
       p.text(betMultiplier+"x", p.width/2, p.height/2-30);
       p.text("You lost:", p.width/2, p.height/2);
-      p.text(bet, p.width/2, p.height/2+30);
+      p.text(loss, p.width/2, p.height/2+30);
+
+      if (calledApi) {
+        return;
+      }
+      calledApi = true;
+
+      if(bet != 0){
+        await delay(1500, async () => {
+          withdrawal(parseFloat(loss));
+        });
+      } else {        
+        delay(1500, async () => {
+          reset();
+        })
+      }
     }
+
   };
 
-  function delay(milliseconds: number, callback: () => void){
-    setTimeout(callback, milliseconds);
+  //this was such a mess to get working
+  //setTimeout is very problematic when functions are async and basically doesn't work
+  //if it isn't in an async function itself...
+  async function delay(millis: number, callback: () => Promise<any>) {
+    await new Promise(resolve => setTimeout(resolve, millis));
+    await callback();
   }
 
   function cashOut() {
     myMultiplier = betMultiplier;
 
-    winnings = bet*myMultiplier;
+    winnings = (bet*myMultiplier)-bet;
     winnings = parseFloat(winnings.toFixed(2));
     console.log("You won: "+winnings);
 
@@ -215,21 +305,25 @@ const sketch = (p: p5) => {
 
     timeRequired = ( (outcome*400) - p.height/2 ) / speed / 60;
     console.log("Required time: " + timeRequired + " seconds");
-
+    
     num = 1;
     measuringLine.reset();
     gameOverFlag = false;
     startFlag = false;
     cashOutFlag = false;
-    input = "";
+    calledApi = false;
+    input = 0;
     winnings = 0;
     myMultiplier = 0;
+    bet = 0;
   };
 
   p.keyTyped = () => {
     if (!startFlag){
+
       if(/\d/.test(p.key)) {
-        input += p.key;
+        //Was used to manually write numbers to make bet
+        //but this idea was scrapped
       }
     } else if (p.key == "r" || p.key == "R"){
       //TODO: remove this
@@ -257,6 +351,4 @@ const sketch = (p: p5) => {
     p.line(0, p.height/2, p.width, p.height/2);
     p.line(p.width/2, 0, p.width/2, p.height);
   }
-};
-
-export default sketch;
+}

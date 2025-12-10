@@ -1,22 +1,58 @@
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 import p5 from "p5";
-import mySketch from "../sketches/sketch"; // path to your sketch
+import sketch from "../sketches/sketch";
+import { 
+  getBalanceByUserId,
+  makeDeposit,
+  makeWithdrawal
+} from "../api/wallet";
 
 const RocketGame: React.FC = () => {
   const sketchRef = useRef<HTMLDivElement>(null);
+  const userId = localStorage.getItem("userId");
+  const [walletBalance, setWalletBalance] = useState<number>(0);
+
+  useEffect(() => {
+    if (!userId) return;
+
+    (async () => {
+      try {
+        const balance = await getBalanceByUserId(userId);
+        setWalletBalance(balance);
+      } catch (err) {
+        console.error("Failed to load balance:", err);
+      }
+    })();
+  }, [userId]);
+
+  const getBalance = () => walletBalance;
+
+  const deposit = async (amount: number) => {
+      if (!userId) return;
+      const newBalance = await makeDeposit(userId, amount);
+      setWalletBalance(newBalance);
+    };
+
+  const withdraw = async (amount: number) => {
+    if (!userId) return;
+    const newBalance = await makeWithdrawal(userId, amount);
+    setWalletBalance(newBalance);
+  };
 
   useEffect(() => {
     if (!sketchRef.current) return;
 
-    const p5Instance = new p5(mySketch, sketchRef.current);
+    const p5Instance = new p5((p) => sketch(p, getBalance, deposit, withdraw), sketchRef.current);
 
-    // Cleanup on unmount
-    return () => {
-      p5Instance.remove();
-    };
-  }, []);
+    return () => p5Instance.remove();
+  }, [getBalance]);
 
-  return <div ref={sketchRef} style={{ width: "100%", height: "100vh" }} />;
+  return (
+    <div style={{fontFamily: "arial"}}>
+      <h1>Rocket Game</h1>
+      <div ref={sketchRef} style={{ width: "100%", height: "80vh" }} />
+    </div>
+  );
 };
 
 export default RocketGame;

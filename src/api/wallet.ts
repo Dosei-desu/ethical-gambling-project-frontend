@@ -34,7 +34,7 @@ export async function getAllWallets(): Promise<Wallet[]> {
 /*
  Find wallet by wallet ID (admin only)
  */
-export async function getWalletById(id: number): Promise<Wallet> {
+export async function getWalletById(id: string): Promise<Wallet> {
   const res = await fetch(`http://localhost:8080/api/wallet/${id}`, {
     method: "GET",
     credentials: "include",
@@ -47,7 +47,7 @@ export async function getWalletById(id: number): Promise<Wallet> {
 /*
  Fetch wallet by user ID
  */
-export async function getWalletByUserId(userId?: string): Promise<Wallet> {
+export async function getWalletByUserId(userId: string): Promise<Wallet> {
   const res = await fetch(`http://localhost:8080/api/user/${userId}/wallet`, {
     method: "GET",
     credentials: "include",
@@ -60,7 +60,7 @@ export async function getWalletByUserId(userId?: string): Promise<Wallet> {
 /*
  Fetch wallet balance
  */
-export async function getBalanceByUserId(userId: number): Promise<number> {
+export async function getBalanceByUserId(userId: string): Promise<number> {
   const res = await fetch(`http://localhost:8080/api/user/${userId}/balance`, {
     method: "GET",
     credentials: "include",
@@ -73,7 +73,7 @@ export async function getBalanceByUserId(userId: number): Promise<number> {
 /*
  Make withdrawal
  */
-export async function makeWithdrawal(userId: number, amount: number): Promise<number> {
+export async function makeWithdrawal(userId: string, amount: number): Promise<number> {
   const res = await fetch(`http://localhost:8080/api/user/${userId}/withdrawal`, {
     method: "PUT",
     credentials: "include",
@@ -88,7 +88,7 @@ export async function makeWithdrawal(userId: number, amount: number): Promise<nu
 /*
  Make deposit
  */
-export async function makeDeposit(userId: number, amount: number): Promise<number> {
+export async function makeDeposit(userId: string, amount: number): Promise<number> {
   const res = await fetch(`http://localhost:8080/api/user/${userId}/deposit`, {
     method: "PUT",
     credentials: "include",
@@ -119,10 +119,7 @@ export async function getAllTransactions(): Promise<TransactionDTO[]> {
 /*
  Fetch transactions by wallet id
  */
-export async function getTransactionsByWallet(
-  userId: number,
-  walletId: number
-): Promise<TransactionDTO[]> {
+export async function getTransactionsByWallet(userId: string, walletId: string): Promise<TransactionDTO[]> {
   const res = await fetch(
     `http://localhost:8080/api/user/${userId}/wallet/${walletId}/transactions`,
     {
