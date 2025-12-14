@@ -2,6 +2,7 @@ import p5 from "p5";
 import Rocket from "./rocket";
 import RNG from "./rng";
 import MeasuringLine from "./measuringline";
+import type { GameResultRequest } from "../api/gameresult";
 
 
 //https://p5js.org/reference/
@@ -10,7 +11,8 @@ export default function sketch(
   p: p5, 
   getBalance: () => number, 
   deposit: (amount: number) => Promise<void>, 
-  withdrawal: (amount: number) => Promise<void>
+  withdrawal: (amount: number) => Promise<void>,
+  saveResult: (gameResult: GameResultRequest) => Promise<void>
 ) {
 
   //globals
@@ -224,6 +226,18 @@ export default function sketch(
       //As such, I am handling that scenario by manually resetting the sketch variables for that scenario.
       if(bet != 0){
         await delay(1500, async () => {
+          //saves result to database
+          saveResult({
+            gameType: "ROCKET",
+            gameSeed: seed,
+            gameDuration: parseFloat(timeRequired.toFixed(2)),
+            multiplierOutcome: outcome+"x",
+            gameOutcome: "WIN",
+            playerMultiplier: myMultiplier+"x",
+            playerBet: bet,
+            transactionAmount: "+"+(winnings.toFixed(2))
+          });
+          //deposits winnings ((bet * multiplier)-bet)
           deposit(parseFloat(winnings.toFixed(2)));
         });
       } else {
@@ -249,6 +263,18 @@ export default function sketch(
 
       if(bet != 0){
         await delay(1500, async () => {
+          //saves result to database
+          saveResult({
+            gameType: "ROCKET",
+            gameSeed: seed,
+            gameDuration: parseFloat(timeRequired.toFixed(2)),
+            multiplierOutcome: outcome+"x",
+            gameOutcome: "LOSS",
+            playerMultiplier: "0x",
+            playerBet: bet,
+            transactionAmount: "-"+loss
+          });
+          //withdraws loss (bet * multiplier)
           withdrawal(parseFloat(loss));
         });
       } else {        

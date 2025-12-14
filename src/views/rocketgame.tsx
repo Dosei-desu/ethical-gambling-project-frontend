@@ -1,11 +1,9 @@
 import { useEffect, useRef, useState } from "react";
 import p5 from "p5";
 import sketch from "../sketches/sketch";
-import { 
-  getBalanceByUserId,
-  makeDeposit,
-  makeWithdrawal
-} from "../api/wallet";
+import { getBalanceByUserId, makeDeposit, makeWithdrawal } from "../api/wallet";
+import type { GameResultRequest } from "../api/gameresult";
+import { saveGameResult } from "../api/gameresult";
 
 const RocketGame: React.FC = () => {
   const sketchRef = useRef<HTMLDivElement>(null);
@@ -39,10 +37,21 @@ const RocketGame: React.FC = () => {
     setWalletBalance(newBalance);
   };
 
+  const saveResult = async (gameResult: GameResultRequest) => {
+    if (!userId) return;
+
+    try {
+      await saveGameResult(userId, gameResult);
+    } catch (err) {
+      console.error("Failed to save game result:", err);
+    }
+  };
+
+
   useEffect(() => {
     if (!sketchRef.current) return;
 
-    const p5Instance = new p5((p) => sketch(p, getBalance, deposit, withdraw), sketchRef.current);
+    const p5Instance = new p5((p) => sketch(p, getBalance, deposit, withdraw, saveResult), sketchRef.current);
 
     return () => p5Instance.remove();
   }, [getBalance]);

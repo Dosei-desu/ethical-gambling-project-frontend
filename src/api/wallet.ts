@@ -1,9 +1,7 @@
-// --- DTOs matching backend ---
-
 export interface TransactionDTO {
   walletId: number;
   transaction: string;
-  date: string; // SQL Timestamp → ISO string
+  date: string;
 }
 
 export interface Wallet {
@@ -22,12 +20,12 @@ export interface BalanceRequest {
  Fetch all wallets (admin only)
  */
 export async function getAllWallets(): Promise<Wallet[]> {
-  const res = await fetch("http://localhost:8080/api/wallets", {
+  const res = await fetch(`http://localhost:8080/api/wallets`, {
     method: "GET",
     credentials: "include",
   });
 
-  if (!res.ok) throw new Error("Unauthorized or failed to fetch wallets");
+  if (!res.ok) throw new Error("No wallets found!");
   return res.json();
 }
 
@@ -40,7 +38,7 @@ export async function getWalletById(id: string): Promise<Wallet> {
     credentials: "include",
   });
 
-  if (!res.ok) throw new Error("Wallet not found");
+  if (!res.ok) throw new Error("Wallet not found!");
   return res.json();
 }
 
@@ -53,7 +51,7 @@ export async function getWalletByUserId(userId: string): Promise<Wallet> {
     credentials: "include",
   });
 
-  if (!res.ok) throw new Error("Wallet not found");
+  if (!res.ok) throw new Error("Wallet not found!");
   return res.json();
 }
 
@@ -66,7 +64,7 @@ export async function getBalanceByUserId(userId: string): Promise<number> {
     credentials: "include",
   });
 
-  if (!res.ok) throw new Error("Balance not found");
+  if (!res.ok) throw new Error("Balance not found!");
   return res.json();
 }
 
@@ -81,7 +79,7 @@ export async function makeWithdrawal(userId: string, amount: number): Promise<nu
     body: JSON.stringify({ amount }),
   });
 
-  if (!res.ok) throw new Error("Withdrawal failed");
+  if (!res.ok) throw new Error("Withdrawal failed!");
   return res.json();
 }
 
@@ -96,7 +94,7 @@ export async function makeDeposit(userId: string, amount: number): Promise<numbe
     body: JSON.stringify({ amount }),
   });
 
-  if (!res.ok) throw new Error("Deposit failed");
+  if (!res.ok) throw new Error("Deposit failed!");
   return res.json();
 }
 
@@ -112,7 +110,7 @@ export async function getAllTransactions(): Promise<TransactionDTO[]> {
     credentials: "include",
   });
 
-  if (!res.ok) throw new Error("Unauthorized or failed to fetch transactions");
+  if (!res.ok) throw new Error("No transactions found!");
   return res.json();
 }
 
@@ -128,6 +126,6 @@ export async function getTransactionsByWallet(userId: string, walletId: string):
     }
   );
 
-  if (!res.ok) throw new Error("Failed to fetch transactions");
+  if (!res.ok) throw new Error("No transactions found!");
   return res.json();
 }
