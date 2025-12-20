@@ -372,9 +372,11 @@ export default function sketch(
   };
 
   //used for checking alignments
+  /*
   function centeringGuide() { 
     p.strokeWeight(2);
     p.line(0, p.height/2, p.width, p.height/2);
     p.line(p.width/2, 0, p.width/2, p.height);
   }
+  */
 }
