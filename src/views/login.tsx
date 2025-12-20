@@ -1,52 +1,38 @@
 import React, { useState, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
+import { login } from "../api/user";
 
 const Login: React.FC = () => {
   const [username, setUsername] = useState("");
   const [password, setPassword] = useState("");
   const [message, setMessage] = useState("");
+
   const navigate = useNavigate();
 
-  // Redirect if already logged in
-  /*
   useEffect(() => {
     const existingId = localStorage.getItem("userId");
-    if (existingId) navigate(`/account/${existingId}`);
+    if (existingId) {
+      navigate(`/account/${existingId}`);
+    }
   }, [navigate]);
-  */
 
   const handleLogin = async (e: React.FormEvent) => {
     e.preventDefault();
     setMessage("");
 
     try {
-      const res = await fetch("http://localhost:8080/api/login", {
-        method: "POST",
-        credentials: "include",
-        headers: {
-          "Content-Type": "application/json",
-        },
-        body: JSON.stringify({ username, password }),
-      });
+      const { id } = await login({ username, password }); //LoginRequest
 
-      if (!res.ok) {
-        setMessage("Invalid username or password");
+      if (!id) {
+        setMessage("Login error: server did not return user ID!");
         return;
       }
 
-      const loginObj = await res.json();
-
-      if (!loginObj.id) {
-        setMessage("Login error: server did not return user ID");
-        return;
-      }
-
-      localStorage.setItem("userId", String(loginObj.id));
-
-      navigate(`/account/${loginObj.id}`);
+      localStorage.setItem("userId", String(id));
+      navigate(`/account/${id}`);
     } catch (err) {
       console.error(err);
-      setMessage("Error connecting to server");
+      setMessage("Invalid username or password!");
     }
   };
 
@@ -81,8 +67,16 @@ const Login: React.FC = () => {
 
         <button
           type="button"
+          onClick={() => navigate("/register")}
+          style={{ width: "100%", marginTop: "25px" }}
+        >
+          Register new account
+        </button>
+
+        <button
+          type="button"
           onClick={() => navigate("/")}
-          style={{ width: "auto", marginTop: "20px" }}
+          style={{ width: "auto", marginTop: "25px" }}
         >
           Return
         </button>

@@ -1,6 +1,7 @@
 import ReactDOM from 'react-dom/client'
 import App from './App.tsx'
 import Login from './views/login.tsx'
+import Register from './views/register.tsx'
 import Account from './views/account.tsx'
 import RocketGame from './views/rocketgame.tsx'
 import { BrowserRouter, Routes, Route } from 'react-router-dom'
@@ -12,6 +13,7 @@ ReactDOM.createRoot(document.getElementById('root')!).render(
     <Routes> 
       <Route path="/" element={<App />} />
       <Route path="/login" element={<Login />} />
+      <Route path="/register" element={<Register />} />
       
       {/* Protected routes where user must be logged in to access*/}
       <Route path="/account/:id" element={<ProtectedRoute><Account /></ProtectedRoute>} />

@@ -1,7 +1,7 @@
 //The main purpose is to produce a random result, but make it replicable with the known seed:
 /*For example:
-  seed: 338.25085179770986
-  outcome: 8.1
+  seed: 240.17088823808385
+  outcome: 4.7x
 */
 
 //Electronic Random Number Generator found at the following link and trimmed to only include necessary parts:

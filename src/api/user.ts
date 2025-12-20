@@ -11,6 +11,15 @@ export interface RegisterRequest {
   email: string;
 }
 
+export interface LoginRequest {  
+  username: string;
+  password: string;
+}
+
+export interface LoginResponse {
+  id: number;
+}
+
 //User API calls
 
 /*
@@ -84,9 +93,29 @@ export async function deleteUser(id: number): Promise<void> {
 //Login API calls
 
 /*
+ Log in user
+ */
+export async function login(
+  loginRequest: LoginRequest
+): Promise<LoginResponse> {
+  const res = await fetch("http://localhost:8080/api/login", {
+    method: "POST",
+    credentials: "include",
+    headers: {
+      "Content-Type": "application/json",
+    },
+    body: JSON.stringify(loginRequest),
+  });
+
+  if (!res.ok) throw new Error("Invalid username or password!");
+
+  return res.json();
+}
+
+/*
  Register new user
  */
-export async function registerUser(
+export async function register(
   registerRequest: RegisterRequest
 ): Promise<UserRequest> {
   const res = await fetch("http://localhost:8080/api/register", {
