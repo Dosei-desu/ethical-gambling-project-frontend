@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { useParams, useNavigate } from "react-router-dom";
 import { type UserRequest, getUserById, deleteUser } from "../api/user";
-import { type Wallet, getWalletByUserId, makeDeposit, makeWithdrawal } from "../api/wallet";
+import { type Wallet, type TransactionDTO, getWalletByUserId, makeDeposit, makeWithdrawal, getTransactionsByWalletId } from "../api/wallet";
 
 const Account: React.FC = () => {
   const { id } = useParams();
@@ -9,6 +9,7 @@ const Account: React.FC = () => {
   const [wallet, setWallet] = useState<Wallet | null>(null);
   const [loading, setLoading] = useState(true);
   const [depositAmount, setDepositAmount] = useState<number>(0);
+  const [transactions, setTransactions] = useState<TransactionDTO[]>([]);
   const navigate = useNavigate();
 
   useEffect(() => {
@@ -37,6 +38,19 @@ const Account: React.FC = () => {
     loadUser();
     loadWallet();
   }, [id]);
+
+  useEffect(() => {
+    const loadTransactions = async () => {
+      try {
+        const data = await getTransactionsByWalletId(id, wallet?.id);
+        setTransactions(data);
+      } catch (err) {
+        console.error("Error loading transactions:", err);
+      }
+    }
+
+    loadTransactions();
+  }, [wallet?.balance])
 
   const withdrawToBank = async () => {
     if (!id || !wallet || wallet.balance <= 0){
@@ -98,7 +112,7 @@ const Account: React.FC = () => {
 
       <div style={{ marginTop: 20 }}>
         <button 
-          onClick={withdrawToBank} 
+          onClick={withdrawToBank} //pulls all money out of balance
           style={{ width: "60%", marginTop: "20px" }}
         >
           Withdraw to Bank
@@ -108,7 +122,9 @@ const Account: React.FC = () => {
           <input
             type="number"
             value={depositAmount}
-            onChange={(e) => setDepositAmount(Number(e.target.value))}
+            //adds money to existing balance
+            //TODO: add limiter on deposits
+            onChange={e => setDepositAmount(Number(e.target.value))}
             placeholder="Deposit amount"
             style={{ width: "60%", marginBottom: "10px" }}
           />
@@ -148,6 +164,16 @@ const Account: React.FC = () => {
         >
           Delete Account
         </button>
+
+        <p><strong>Account Transactions</strong></p>
+        <ul>
+          {[...transactions]
+            .sort((a, b) => new Date(b.date).getTime() - new Date(a.date).getTime())
+            .map( t => (
+              <li key={t.date}>{t.transaction}</li>
+            ))
+          }
+        </ul>
         
       </div>
     </div>
