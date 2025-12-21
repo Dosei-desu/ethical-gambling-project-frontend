@@ -30,7 +30,7 @@ const Register: React.FC = () => {
       }
 
       localStorage.setItem("userId", String(user.id));
-      navigate(`/account/${user.id}`);
+      navigate(`/login`);
     } catch (err) {
       console.error(err);
       setMessage("Registration failed. Username or email may already exist.");
