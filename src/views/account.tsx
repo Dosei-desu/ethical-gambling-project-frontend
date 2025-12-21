@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { useParams, useNavigate } from "react-router-dom";
-import { type UserRequest, getUserById } from "../api/user";
+import { type UserRequest, getUserById, deleteUser } from "../api/user";
 import { type Wallet, getWalletByUserId, makeDeposit, makeWithdrawal } from "../api/wallet";
 
 const Account: React.FC = () => {
@@ -67,6 +67,19 @@ const Account: React.FC = () => {
     }
   }
 
+  const deleteAccount = async () => {
+    if (!id){
+      console.error("Unable delete user!");
+    }
+
+    try {
+      await deleteUser(id);
+      navigate("/login");
+    } catch (err) {
+      console.log("Error deleting user:", err);
+    }
+  }
+
   const handleLogout = () => {
     localStorage.removeItem("userId");
     navigate("/login");
@@ -116,17 +129,24 @@ const Account: React.FC = () => {
         </button>
 
         <button 
-          onClick={() => navigate("/") } 
+          onClick={() => navigate("/")} 
           style={{ width: "60%", marginTop: "20px" }}
         >
           Home
         </button>
 
         <button 
-          onClick={() => navigate("/rocket") } 
+          onClick={() => navigate("/rocket")} 
           style={{ width: "60%", marginTop: "20px" }}
         >
           Rocket Game
+        </button>
+
+        <button 
+          onClick={deleteAccount} 
+          style={{ width: "60%", marginTop: "20px" }}
+        >
+          Delete Account
         </button>
         
       </div>
