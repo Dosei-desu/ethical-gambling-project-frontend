@@ -51,7 +51,7 @@ export async function getUserById(id: string) {
 /*
  Edit user password
  */
-export async function editUserPassword(id: number, newPassword: string): Promise<UserRequest> {
+export async function editUserPassword(id: string, newPassword: string): Promise<UserRequest> {
   const res = await fetch(`http://localhost:8080/api/user/${id}/password`, {
     method: "PUT",
     credentials: "include",
@@ -66,7 +66,7 @@ export async function editUserPassword(id: number, newPassword: string): Promise
 /*
  Edit user email
  */
-export async function editUserEmail(id: number, newEmail: string): Promise<UserRequest> {
+export async function editUserEmail(id: string, newEmail: string): Promise<UserRequest> {
   const res = await fetch(`http://localhost:8080/api/user/${id}/email`, {
     method: "PUT",
     credentials: "include",
@@ -81,7 +81,7 @@ export async function editUserEmail(id: number, newEmail: string): Promise<UserR
 /*
  Delete user
  */
-export async function deleteUser(id: number): Promise<void> {
+export async function deleteUser(id: string): Promise<void> {
   const res = await fetch(`http://localhost:8080/api/user/${id}`, {
     method: "DELETE",
     credentials: "include",

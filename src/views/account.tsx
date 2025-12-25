@@ -1,7 +1,9 @@
 import { useEffect, useState } from "react";
 import { useParams, useNavigate } from "react-router-dom";
-import { type UserRequest, getUserById, deleteUser } from "../api/user";
-import { type Wallet, type TransactionDTO, getWalletByUserId, makeDeposit, makeWithdrawal, getTransactionsByWalletId } from "../api/wallet";
+import { type UserRequest, getUserById, editUserEmail,
+              editUserPassword, deleteUser } from "../api/user";
+import { type Wallet, type TransactionDTO, getWalletByUserId, 
+              makeDeposit, makeWithdrawal, getTransactionsByWalletId, } from "../api/wallet";
 
 const Account: React.FC = () => {
   const { id } = useParams();
@@ -9,6 +11,8 @@ const Account: React.FC = () => {
   const [wallet, setWallet] = useState<Wallet | null>(null);
   const [loading, setLoading] = useState(true);
   const [depositAmount, setDepositAmount] = useState<number>(0);
+  const [newEmail, setNewEmail] = useState<string>("");
+  const [newPassword, setNewPassword] = useState<string>("");
   const [transactions, setTransactions] = useState<TransactionDTO[]>([]);
   const navigate = useNavigate();
 
@@ -37,7 +41,7 @@ const Account: React.FC = () => {
 
     loadUser();
     loadWallet();
-  }, [id]);
+  }, [id, user]);
 
   useEffect(() => {
     const loadTransactions = async () => {
@@ -81,6 +85,36 @@ const Account: React.FC = () => {
     }
   }
 
+  const changeEmail = async () => {
+    if (!id || !user || newEmail != ""){
+      console.error("Unable to update email!");
+      return;
+    }
+
+    try {
+      const data = await editUserEmail(id, newEmail);
+      setUser(data);
+      setNewEmail("");
+    } catch (err) { //throws error if email is already taken
+      console.error("Error updating email:", err);
+    }
+  }
+
+  const changePassword = async () => {
+    if (!id || !user || newPassword != ""){
+      console.error("Unable to update password!");
+      return;
+    }
+
+    try {
+      const data = await editUserPassword(id, newPassword);
+      setUser(data);
+      setNewPassword("");
+    } catch (err) {
+      console.error("Error updating password:", err);
+    }
+  }
+
   const deleteAccount = async () => {
     if (!id){
       console.error("Unable delete user!");
@@ -107,6 +141,7 @@ const Account: React.FC = () => {
       <h2>Account</h2>
       <p><strong>ID:</strong> {user.id}</p>
       <p><strong>Username:</strong> {user.username}</p>
+      <p><strong>Email:</strong> {user.email}</p>
       <p><strong>Role:</strong> {user.role}</p>
       <p><strong>Balance:</strong> {wallet?.balance}</p>
 
@@ -157,6 +192,40 @@ const Account: React.FC = () => {
         >
           Rocket Game
         </button>
+
+        <div style={{ marginTop: 20 }}>
+          <input
+            type="email"
+            value={newEmail}
+            onChange={e => setNewEmail(e.target.value)}
+            placeholder="New email"
+            style={{ width: "60%", marginBottom: "10px" }}
+          />
+
+          <button
+            onClick={changeEmail}
+            style={{ width: "60%" }}
+          >
+            Update
+          </button>
+        </div>
+
+        <div style={{ marginTop: 20 }}>
+          <input
+            type="password"
+            value={newPassword}
+            onChange={e => setNewPassword(e.target.value)}
+            placeholder="New password"
+            style={{ width: "60%", marginBottom: "10px" }}
+          />
+
+          <button
+            onClick={changePassword}
+            style={{ width: "60%" }}
+          >
+            Update
+          </button>
+        </div>
 
         <button 
           onClick={deleteAccount} 
