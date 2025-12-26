@@ -12,6 +12,19 @@ export interface GameResult {
   transactionAmount: string;
 }
 
+export interface PublicGameResult { //Doesn't show userId, which would probably be a security risk
+  id: number;
+  createdAt: string;
+  gameType: string;           //enum that includes "ROCKET" / "BLACKJACK"
+  gameSeed: number;
+  gameDuration: number;
+  multiplierOutcome: string;
+  gameOutcome: string;        //enum that includes "WIN" / "LOSS"
+  playerMultiplier: string;
+  playerBet: number;
+  transactionAmount: string;
+}
+
 export interface GameResultRequest {
   gameType: string;
   gameSeed: number;
@@ -30,6 +43,18 @@ export async function getAllGameResults(): Promise<GameResult[]> {
   const res = await fetch(`http://localhost:8080/api/gameresults`, {
     method: "GET",
     credentials: "include",
+  });
+
+  if (!res.ok) throw new Error("No game results found!");
+  return res.json();
+}
+
+/*
+ Fetch last 20 game results (public)
+ */
+export async function getLastTwenty(): Promise<GameResult[]> {
+  const res = await fetch(`http://localhost:8080/api/gameresults/lasttwenty`, {
+    method: "GET"
   });
 
   if (!res.ok) throw new Error("No game results found!");

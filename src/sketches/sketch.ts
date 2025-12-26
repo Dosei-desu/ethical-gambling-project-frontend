@@ -52,13 +52,13 @@ export default function sketch(
     outcome = new RNG(seed).nextRange(10,100) / 10; //dividing by 10 to turn into a float
 
     //logging for debugging purposes
-    console.log("seed: "+seed);
-    console.log("outcome: "+outcome);
+    //console.log("seed: "+seed);
+    //console.log("outcome: "+outcome);
 
     //variables
     speed = 5; //determines the speed
     timeRequired = ((outcome*400)-p.height/2)/speed/60; //time required to reach outcome
-    console.log("Required time: "+timeRequired+" seconds"); //prints time to check
+    //("Required time: "+timeRequired+" seconds"); //prints time to check
     num = 1;
     gameOverFlag = false;
     startFlag = false;
@@ -99,7 +99,7 @@ export default function sketch(
         gameOverFlag = true;
         let count = measuringLine.y - p.height;
         let timeLapsed = count / speed / 60;
-        console.log("Actual time: " + timeLapsed + " seconds");
+        //console.log("Actual time: " + timeLapsed + " seconds");
       });
       
       multiplier(p.width/2,30);
@@ -157,7 +157,7 @@ export default function sketch(
     //in case the outcome becomes 1, it is forcefully reset, since that would end the game immediately,
     //which doesn't feel fun
     if(outcome == 1){
-      console.log("***Resetting because of outcome: 1***");
+      //console.log("***Resetting because of outcome: 1***");
       reset();
     }
   };
@@ -169,7 +169,7 @@ export default function sketch(
     ){
       p.fill(0,100,0);
       input = parseInt(text);
-      console.log("Touching bet: "+input)
+      //console.log("Touching bet: "+input)
     } else {
       p.fill(0,155,0);
     }
@@ -190,11 +190,11 @@ export default function sketch(
       if(getBalance() < input * 10) {
         betAllowed = false;
         bet = input;
-        console.log("Bet of : "+input+" exceeds the potential risk, which could lead to going negative on balance!");
+        //console.log("Bet of : "+input+" exceeds the potential risk, which could lead to going negative on balance!");
       } else {
         betAllowed = true;
         bet = input;
-        console.log("Bet: "+bet);
+        //console.log("Bet: "+bet);
       }
 
     } else if (startFlag && !gameOverFlag && !cashOutFlag) {
@@ -299,7 +299,7 @@ export default function sketch(
 
     winnings = (bet*myMultiplier)-bet;
     winnings = parseFloat(winnings.toFixed(2));
-    console.log("You won: "+winnings);
+    //console.log("You won: "+winnings);
 
     cashOutFlag = true;
   };
@@ -325,12 +325,12 @@ export default function sketch(
     seed = Math.random() * 1000;
     outcome = new RNG(seed).nextRange(10,100) / 10;
     
-    console.log("-----RESET-----");
-    console.log("seed: "+seed);
-    console.log("outcome: "+outcome);
+    //console.log("-----RESET-----");
+    //console.log("seed: "+seed);
+    //console.log("outcome: "+outcome);
 
     timeRequired = ( (outcome*400) - p.height/2 ) / speed / 60;
-    console.log("Required time: " + timeRequired + " seconds");
+    //console.log("Required time: " + timeRequired + " seconds");
     
     num = 1;
     measuringLine.reset();

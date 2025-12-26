@@ -47,7 +47,6 @@ const RocketGame: React.FC = () => {
     }
   };
 
-
   useEffect(() => {
     if (!sketchRef.current) return;
 

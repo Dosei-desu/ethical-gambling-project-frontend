@@ -2,7 +2,11 @@ import React, { useState, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
 import { login } from "../api/user";
 
-const Login: React.FC = () => {
+interface LoginProps {
+  onLogin: () => void;
+}
+
+const Login: React.FC<LoginProps> = ({ onLogin }) => {
   const [username, setUsername] = useState("");
   const [password, setPassword] = useState("");
   const [message, setMessage] = useState("");
@@ -31,6 +35,7 @@ const Login: React.FC = () => {
       }
 
       localStorage.setItem("userId", String(id));
+      onLogin();
       navigate(`/account/${id}`);
     } catch (err) {
       console.error(err);
