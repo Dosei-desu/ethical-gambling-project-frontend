@@ -86,7 +86,7 @@ const Account: React.FC = () => {
   }
 
   const changeEmail = async () => {
-    if (!id || !user || newEmail != ""){
+    if (!id || !user || newEmail == ""){
       console.error("Unable to update email!");
       return;
     }
@@ -101,7 +101,7 @@ const Account: React.FC = () => {
   }
 
   const changePassword = async () => {
-    if (!id || !user || newPassword != ""){
+    if (!id || !user || newPassword == ""){
       console.error("Unable to update password!");
       return;
     }
