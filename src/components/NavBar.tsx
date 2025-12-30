@@ -19,11 +19,15 @@ const Navbar: React.FC<NavProps> = ({ loggedIn, handleLogout }) => {
         </NavLink>
 
         <NavLink to="/blackjack" style={styles.link}>
-          Blackjack (coming soon)
+          Blackjack
         </NavLink>
 
         <NavLink to="/about" style={styles.link}>
           About
+        </NavLink>
+
+        <NavLink to="/fair" style={styles.link}>
+          Provably Fair
         </NavLink>
 
         <a

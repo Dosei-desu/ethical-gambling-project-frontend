@@ -62,6 +62,18 @@ export async function getLastTwenty(): Promise<GameResult[]> {
 }
 
 /*
+ Fetch last 20 game results for specific game (public)
+ */
+export async function getLastTwentyByGame(gameType: string): Promise<GameResult[]> {
+  const res = await fetch(`http://localhost:8080/api/gameresults/lasttwenty/${gameType}`, {
+    method: "GET"
+  });
+
+  if (!res.ok) throw new Error("No game results found!");
+  return res.json();
+}
+
+/*
  Find game result by ID (admin only)
  */
 export async function getGameResultById(id: string): Promise<GameResult> {

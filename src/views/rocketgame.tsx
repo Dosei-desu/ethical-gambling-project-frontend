@@ -2,13 +2,22 @@ import { useEffect, useRef, useState } from "react";
 import p5 from "p5";
 import sketch from "../sketches/sketch";
 import { getBalanceByUserId, makeDeposit, makeWithdrawal } from "../api/wallet";
-import type { GameResultRequest } from "../api/gameresult";
-import { saveGameResult } from "../api/gameresult";
+import { type PublicGameResult, type GameResultRequest, saveGameResult, getLastTwentyByGame } from "../api/gameresult";
 
 const RocketGame: React.FC = () => {
   const sketchRef = useRef<HTMLDivElement>(null);
   const userId = localStorage.getItem("userId");
   const [walletBalance, setWalletBalance] = useState<number>(0);
+  const [lastTwenty, setLastTwenty] = useState<PublicGameResult[]>([]);
+  
+  const fetchLastTwenty = async () => {
+    try {
+      const list = await getLastTwentyByGame("ROCKET");
+      setLastTwenty(list);
+    } catch (err) { 
+      console.error("Error making deposit:", err);
+    }
+  };
 
   useEffect(() => {
     if (!userId) return;
@@ -17,6 +26,7 @@ const RocketGame: React.FC = () => {
       try {
         const balance = await getBalanceByUserId(userId);
         setWalletBalance(balance);
+        fetchLastTwenty();
       } catch (err) {
         console.error("Failed to load balance:", err);
       }
@@ -26,10 +36,10 @@ const RocketGame: React.FC = () => {
   const getBalance = () => walletBalance;
 
   const deposit = async (amount: number) => {
-      if (!userId) return;
-      const newBalance = await makeDeposit(userId, amount);
-      setWalletBalance(newBalance);
-    };
+    if (!userId) return;
+    const newBalance = await makeDeposit(userId, amount);
+    setWalletBalance(newBalance);
+  };
 
   const withdraw = async (amount: number) => {
     if (!userId) return;
@@ -42,6 +52,7 @@ const RocketGame: React.FC = () => {
 
     try {
       await saveGameResult(userId, gameResult);
+      fetchLastTwenty();
     } catch (err) {
       console.error("Failed to save game result:", err);
     }
@@ -58,7 +69,27 @@ const RocketGame: React.FC = () => {
   return (
     <div style={{fontFamily: "arial"}}>
       <h1>Rocket Game</h1>
-      <div ref={sketchRef} style={{ width: "100%", height: "80vh" }} />
+      <div style={{ display: "flex", height: "80%" }}>
+    <div style={{ flex: 1, display: "flex", flexDirection: "column", justifyContent: "center", alignItems: "center" }}>
+      <p><strong>Latest Game Results</strong></p>
+      <table style={{ height: "80%", textAlign: "center", borderCollapse: "collapse" }}>
+        <thead>
+          <tr>
+            <th></th>
+          </tr>
+        </thead>
+        <tbody>
+          {lastTwenty.map((item) => (
+            <tr key={item.id}>
+              <td style={{ textAlign: "center" }}>{item.multiplierOutcome}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+
+    <div ref={sketchRef} style={{ flex: 1, height: "80%" }} />
+  </div>
     </div>
   );
 };
