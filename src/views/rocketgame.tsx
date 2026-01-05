@@ -66,30 +66,36 @@ const RocketGame: React.FC = () => {
     return () => p5Instance.remove();
   }, [getBalance]);
 
+  //NOTE:
+  //It may be a good idea to consider whether or not to keep the past game results list, as it may be manipulative
+  //due to confirmation bias making players believe they have a greater chance of winning by noticing a 'pattern'
+  //in the randomness
+
   return (
     <div style={{fontFamily: "arial"}}>
       <h1>Rocket Game</h1>
       <div style={{ display: "flex", height: "80%" }}>
-    <div style={{ flex: 1, display: "flex", flexDirection: "column", justifyContent: "center", alignItems: "center" }}>
-      <p><strong>Latest Game Results</strong></p>
-      <table style={{ height: "80%", textAlign: "center", borderCollapse: "collapse" }}>
-        <thead>
-          <tr>
-            <th></th>
-          </tr>
-        </thead>
-        <tbody>
-          {lastTwenty.map((item) => (
-            <tr key={item.id}>
-              <td style={{ textAlign: "center" }}>{item.multiplierOutcome}</td>
-            </tr>
-          ))}
-        </tbody>
-      </table>
-    </div>
 
-    <div ref={sketchRef} style={{ flex: 1, height: "80%" }} />
-  </div>
+        <div style={{ flex: 1, display: "flex", flexDirection: "column", justifyContent: "center", alignItems: "center" }}>
+          <p><strong>Latest Game Results</strong></p>
+          <table style={{ height: "80%", textAlign: "center", borderCollapse: "collapse" }}>
+            <thead>
+              <tr>
+                <th></th>
+              </tr>
+            </thead>
+            <tbody>
+              {lastTwenty.map((item) => (
+                <tr key={item.id}>
+                  <td style={{ textAlign: "center" }}>{item.multiplierOutcome}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+
+        <div ref={sketchRef} style={{ flex: 1, height: "80%" }} />
+      </div>
     </div>
   );
 };

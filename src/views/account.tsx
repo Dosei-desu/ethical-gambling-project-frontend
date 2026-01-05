@@ -1,13 +1,13 @@
 import { useEffect, useState } from "react";
 import { useParams, useNavigate } from "react-router-dom";
-import { type UserRequest, getUserById, editUserEmail,
+import { type UserResponse, getUserById, editUserEmail,
               editUserPassword, deleteUser } from "../api/user";
 import { type Wallet, type TransactionDTO, getWalletByUserId, 
               makeDeposit, makeWithdrawal, getTransactionsByWalletId, } from "../api/wallet";
 
 const Account: React.FC = () => {
   const { id } = useParams();
-  const [user, setUser] = useState<UserRequest | null>(null);
+  const [user, setUser] = useState<UserResponse | null>(null);
   const [wallet, setWallet] = useState<Wallet | null>(null);
   const [loading, setLoading] = useState(true);
   const [depositAmount, setDepositAmount] = useState<number>(0);

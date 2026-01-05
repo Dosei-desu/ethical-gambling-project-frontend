@@ -1,8 +1,10 @@
-export interface UserRequest {
+export interface UserResponse {
   id: number;
   username: string;
   email: string;
   role: string;
+  ageCategory: string;
+  selfExclusion: string;
 }
 
 export interface RegisterRequest {
@@ -20,12 +22,20 @@ export interface LoginResponse {
   id: number;
 }
 
+export interface AgeCategoryResponse {
+  ageCategory: string;
+}
+
+export interface ExclusionCheckResponse {
+  selfExclusion: string;
+}
+
 //User API calls
 
 /*
  Fetch all users (Admin only)
  */
-export async function getAllUsers(): Promise<UserRequest[]> {
+export async function getAllUsers(): Promise<UserResponse[]> {
   const res = await fetch(`http://localhost:8080/api/users`, {
     method: "GET",
     credentials: "include",
@@ -38,7 +48,7 @@ export async function getAllUsers(): Promise<UserRequest[]> {
 /*
  Fetch user by ID
  */
-export async function getUserById(id: string) {
+export async function getUserById(id: string): Promise<UserResponse> {
   const res = await fetch(`http://localhost:8080/api/user/${id}`, {
     method: "GET",
     credentials: "include",
@@ -51,7 +61,7 @@ export async function getUserById(id: string) {
 /*
  Edit user password
  */
-export async function editUserPassword(id: string, newPassword: string): Promise<UserRequest> {
+export async function editUserPassword(id: string, newPassword: string): Promise<UserResponse> {
   const res = await fetch(`http://localhost:8080/api/user/${id}/password`, {
     method: "PUT",
     credentials: "include",
@@ -66,7 +76,7 @@ export async function editUserPassword(id: string, newPassword: string): Promise
 /*
  Edit user email
  */
-export async function editUserEmail(id: string, newEmail: string): Promise<UserRequest> {
+export async function editUserEmail(id: string, newEmail: string): Promise<UserResponse> {
   const res = await fetch(`http://localhost:8080/api/user/${id}/email`, {
     method: "PUT",
     credentials: "include",
@@ -88,6 +98,47 @@ export async function deleteUser(id: string): Promise<void> {
   });
 
   if (!res.ok) throw new Error("Failed to delete user!");
+}
+
+/*
+ Fetch age category by ID
+ */
+export async function getAgeCategoryById(id: string): Promise<AgeCategoryResponse> {
+  const res = await fetch(`http://localhost:8080/api/user/${id}/age`, {
+    method: "GET",
+    credentials: "include",
+  });
+
+  if (!res.ok) throw new Error("User not found!");
+  return res.json();
+}
+
+/*
+ Fetch user exclusion status as a boolean by ID ("true" if there is no exclusion active)
+ */
+export async function isUserAllowedToPlay(id: string): Promise<ExclusionCheckResponse> {
+  const res = await fetch(`http://localhost:8080/api/user/${id}/exclusion`, {
+    method: "GET",
+    credentials: "include",
+  });
+
+  if (!res.ok) throw new Error("User not found!");
+  return res.json();
+}
+
+/*
+ Edit exclusion status
+ */
+export async function editExclusionStatus(id: string, newExclusionStatus: string): Promise<UserResponse> {
+  const res = await fetch(`http://localhost:8080/api/user/${id}/exclusion`, {
+    method: "PUT",
+    credentials: "include",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ newExclusionStatus }),
+  });
+
+  if (!res.ok) throw new Error("Unable to edit exclusion status!");
+  return res.json();
 }
 
 //Login API calls
@@ -117,7 +168,7 @@ export async function login(
  */
 export async function register(
   registerRequest: RegisterRequest
-): Promise<UserRequest> {
+): Promise<UserResponse> {
   const res = await fetch("http://localhost:8080/api/register", {
     method: "POST",
     credentials: "include",

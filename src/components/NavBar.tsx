@@ -31,7 +31,10 @@ const Navbar: React.FC<NavProps> = ({ loggedIn, handleLogout }) => {
         </NavLink>
 
         <a
-          href="https://www.spillemyndigheden.dk/en/rofus" //this is a site for self-exclusion from gambling in Denmark
+          //this is a site with info about self-exclusion from gambling in Denmark (actual site is https://www.rofus.nu/)
+          //I chose to link to Spillemyndigheden's site since this is not a real gambling site and thus the purpose is education
+          //however, Spillemyndigheden's site still offers a direct link to self-exclusion
+          href="https://www.spillemyndigheden.dk/en/rofus"
           target="_blank" //opens in new tab
           rel="noopener noreferrer" //prevents tab-nabbing
           style={styles.link}

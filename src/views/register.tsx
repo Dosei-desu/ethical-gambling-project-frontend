@@ -1,7 +1,6 @@
 import React, { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { register } from "../api/user";
-import type { RegisterRequest } from "../api/user";
 
 const Register: React.FC = () => {
   const [username, setUsername] = useState("");
@@ -15,14 +14,8 @@ const Register: React.FC = () => {
     e.preventDefault();
     setMessage("");
 
-    const registerRequest: RegisterRequest = {
-      username,
-      password,
-      email,
-    };
-
     try {
-      const user = await register(registerRequest);
+      const user = await register({username, password, email});
 
       if (!user.id) {
         setMessage("Registration error!");
