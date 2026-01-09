@@ -77,8 +77,9 @@ const styles: Record<string, React.CSSProperties> = {
   },
   links: {
     display: "flex",
-    gap: "15px",
+    justifyContent: "space-between",
     alignItems: "center",
+    width: "100%",
   },
   link: {
     color: "#fff",
@@ -90,6 +91,11 @@ const styles: Record<string, React.CSSProperties> = {
     color: "#fff",
     cursor: "pointer",
     fontSize: "1rem",
+    padding: 0,
+    margin: 0,
+    lineHeight: 1,
+    fontFamily: "inherit",
+    textDecoration: "none",
   },
 };
 

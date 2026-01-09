@@ -6,6 +6,7 @@ const Register: React.FC = () => {
   const [username, setUsername] = useState("");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
+  const [ageCategory, setAgeCategory] = useState("");
   const [message, setMessage] = useState("");
 
   const navigate = useNavigate();
@@ -15,7 +16,7 @@ const Register: React.FC = () => {
     setMessage("");
 
     try {
-      const user = await register({username, password, email});
+      const user = await register({username, password, email, ageCategory});
 
       if (!user.id) {
         setMessage("Registration error!");
@@ -26,7 +27,7 @@ const Register: React.FC = () => {
       navigate(`/login`);
     } catch (err) {
       console.error(err);
-      setMessage("Registration failed. Username or email may already exist.");
+      setMessage("Registration failed. Username or email may already exist!");
     }
   };
 
@@ -68,7 +69,24 @@ const Register: React.FC = () => {
           />
         </div>
 
-        <button type="submit" style={{ width: "100%" }}>
+        <div style={{ marginBottom: 10 }}>
+          <label>Age Category</label>
+          <select
+            value={ageCategory}
+            onChange={(e) => setAgeCategory(e.target.value)}
+            style={{ width: "100%", textAlign: "center" }}
+            required
+          >
+            <option value="" disabled>
+              Select your age range
+            </option>
+            <option value="UNDERAGE">Below 18</option>
+            <option value="ADULT_UNDER25">18-25</option>
+            <option value="OVER25">Over 25</option>
+          </select>
+        </div>
+
+        <button type="submit" style={{ width: "100%", marginTop: 10 }}>
           Register
         </button>
 

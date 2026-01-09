@@ -256,14 +256,24 @@ const Account: React.FC = () => {
         </button>
 
         <p><strong>Account Transactions</strong></p>
-        <ul>
-          {[...transactions]
-            .sort((a, b) => new Date(b.date).getTime() - new Date(a.date).getTime())
-            .map( t => (
-              <li key={t.date}>{t.transaction}</li>
-            ))
-          }
-        </ul>
+        <table style={{ width: "100%"}}>
+          <thead>
+            <tr>
+              <th>Date</th>
+              <th>Transaction</th>
+            </tr>
+          </thead>
+          <tbody>
+            {[...transactions]
+              .sort((a, b) => new Date(b.date).getTime() - new Date(a.date).getTime())
+              .map((t, index) => (
+                <tr key={index}>
+                  <td>{new Date(t.date).toLocaleString()}</td>
+                  <td>{t.transaction}</td>
+                </tr>
+              ))}
+          </tbody>
+        </table>
         
       </div>
     </div>
