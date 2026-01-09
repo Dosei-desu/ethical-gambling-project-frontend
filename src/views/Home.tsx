@@ -1,6 +1,6 @@
 import { useNavigate } from "react-router-dom";
-import spaceship from "../../public/spaceship.png"
-import blackjack from "../../public/blackjack.png"
+import spaceship from "../assets/spaceship.png"
+import blackjack from "../assets/blackjack.png"
 
 const Home: React.FC = () => {
   const navigate = useNavigate();

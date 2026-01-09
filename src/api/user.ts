@@ -11,6 +11,7 @@ export interface RegisterRequest {
   username: string;
   password: string;
   email: string;
+  ageCategory: string;
 }
 
 export interface LoginRequest {  
@@ -27,7 +28,7 @@ export interface AgeCategoryResponse {
 }
 
 export interface ExclusionCheckResponse {
-  selfExclusion: string;
+  check: boolean;
 }
 
 //User API calls
